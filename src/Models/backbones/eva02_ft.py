@@ -5,7 +5,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-import xformers.ops as xops
+try:
+    import xformers.ops as xops
+except (ImportError, Exception):
+    xops = None
 
 from mmengine.utils import to_2tuple
 

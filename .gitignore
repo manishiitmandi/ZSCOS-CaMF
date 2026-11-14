@@ -1,2 +1,32 @@
-model_weights/*
-datasets/*
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+.venv
+venv/
+env/
+ENV/
+
+# Large assets, datasets, and weights (both directories and symlinks)
+model_weights/
+model_weights
+datasets/
+datasets
+*.pth
+*.pt
+
+# Execution outputs and logs
+work_dir/
+test_results*.txt
+*.log
+wandb/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

@@ -119,22 +119,49 @@ def main(scheduler_cfg, dataset_cfg, model_cfg, runtime: Dict):
             
 
 
+import argparse
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Test CAMF on Camouflaged Object Segmentation benchmarks")
+    parser.add_argument("--config", default="./configs/CAMF/config_CAMF_fgseg_test.py", help="Path to config file")
+    parser.add_argument("--dataset", default=None, choices=["CHAMELEON", "CAMO", "COD10K", "NC4K"],
+                        help="Dataset name (automatically sets data_root to ./datasets/<dataset>)")
+    parser.add_argument("--data-root", default=None, help="Explicit data_root path")
+    parser.add_argument("--weights", default=None, help="Path to fine-tuned model checkpoint (e.g. camf_duts.pth or camf_cod.pth)")
+    parser.add_argument("--pretrained-weights", default=None, help="Path to pretrained EVA02 weights")
+    parser.add_argument("--num-workers", type=int, default=None, help="Number of dataloader workers")
+    parser.add_argument("--truncate-ratio", type=float, default=None, help="Evaluate a fraction of dataset (e.g. 0.1 for 10%%)")
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    
-    
-    config = './configs/CAMF/config_CAMF_fgseg_test.py' # CAMF    
-    
+    args = parse_args()
+    config = args.config
     
     assert os.path.exists(config), f"No such file: {config}"
 
     config = MMConfig.fromfile(config)
     
-    # args = cfg.cfg_segformer_sod() # load config file
     Scheduler_cfg = config.get("Scheduler_cfg")
     Dataset_cfg = config.get("Dataset_cfg")
     Model_cfg = config.get("Model_cfg")
     runtime = config.get("runtime")
-    # dict
+
+    # CLI overrides
+    if args.dataset is not None:
+        Dataset_cfg['dataset_cfg_args']['data_root'] = f'./datasets/{args.dataset}'
+    elif args.data_root is not None:
+        Dataset_cfg['dataset_cfg_args']['data_root'] = args.data_root
+
+    if args.weights is not None:
+        Model_cfg['model_cfg_args']['finetune_weights'] = args.weights
+    if args.pretrained_weights is not None:
+        Model_cfg['model_cfg_args']['pretrained_weights'] = args.pretrained_weights
+
+    if args.num_workers is not None:
+        Scheduler_cfg['scheduler_cfg_args']['num_workers'] = args.num_workers
+    if args.truncate_ratio is not None:
+        Dataset_cfg['dataset_cfg_args']['truncate_ratio'] = args.truncate_ratio
     
     scheduler_cfg_inst = build_scheduler(scheduler_cfg_name=Scheduler_cfg['scheduler_cfg_name'], 
                                          scheduler_cfg_args=Scheduler_cfg['scheduler_cfg_args'])
@@ -142,7 +169,6 @@ if __name__ == "__main__":
                                      dataset_cfg_args=Dataset_cfg['dataset_cfg_args'])
     model_cfg_inst = build_model(model_cfg_name=Model_cfg['model_cfg_name'],
                                  model_cfg_args=Model_cfg['model_cfg_args'])
-    
     
     if not os.path.exists("./work_dir"):
         os.mkdir("./work_dir")

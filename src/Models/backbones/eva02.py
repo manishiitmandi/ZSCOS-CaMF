@@ -7,7 +7,10 @@ import torch.nn.functional as F
 
 from einops import rearrange
 
-import xformers.ops as xops
+try:
+    import xformers.ops as xops
+except (ImportError, Exception):
+    xops = None
 
 from mmengine.utils import to_2tuple
 
@@ -313,7 +316,7 @@ class Attention(nn.Module):
             ro_k_t = self.rope(k_t)
             k = torch.cat((k[:, :, :1, :], ro_k_t), -2).type_as(v)
 
-        if self.xattn:
+        if self.xattn and xops is not None:
             q = q.permute(0, 2, 1, 3)   # B, num_heads, N, C -> B, N, num_heads, C
             k = k.permute(0, 2, 1, 3)
             v = v.permute(0, 2, 1, 3)
@@ -323,35 +326,40 @@ class Attention(nn.Module):
             x = self.proj(x)
             x = self.proj_drop(x)
         else:
-            q = q * self.scale
-            if self.qk_float:
-                attn = (q.float() @ k.float().transpose(-2, -1))
+            if self.relative_position_bias_table is None and self.rel_pos_bias is None and rel_pos_bias is None and attn_mask is None:
+                out = F.scaled_dot_product_attention(q, k, v, dropout_p=self.attn_drop.p if self.training else 0.0)
+                x = out.transpose(1, 2).reshape(B, N, -1)
+                x = self.proj(x)
+                x = self.proj_drop(x)
             else:
-                attn = (q @ k.transpose(-2, -1))
+                q = q * self.scale
+                if self.qk_float:
+                    attn = (q.float() @ k.float().transpose(-2, -1))
+                else:
+                    attn = (q @ k.transpose(-2, -1))
 
-            if self.relative_position_bias_table is not None:
-                relative_position_bias = \
-                    self.relative_position_bias_table[self.relative_position_index.view(-1)].view(
-                        self.window_size[0] * self.window_size[1] + 1,
-                        self.window_size[0] * self.window_size[1] + 1, -1)  # Wh*Ww,Wh*Ww,nH
-                relative_position_bias = relative_position_bias.permute(2, 0, 1).contiguous()  # nH, Wh*Ww, Wh*Ww
-                attn = attn + relative_position_bias.unsqueeze(0).type_as(attn)
+                if self.relative_position_bias_table is not None:
+                    relative_position_bias = \
+                        self.relative_position_bias_table[self.relative_position_index.view(-1)].view(
+                            self.window_size[0] * self.window_size[1] + 1,
+                            self.window_size[0] * self.window_size[1] + 1, -1)  # Wh*Ww,Wh*Ww,nH
+                    relative_position_bias = relative_position_bias.permute(2, 0, 1).contiguous()  # nH, Wh*Ww, Wh*Ww
+                    attn = attn + relative_position_bias.unsqueeze(0).type_as(attn)
 
-            if self.rel_pos_bias is not None:
-                attn = attn + self.rel_pos_bias().type_as(attn)
+                if self.rel_pos_bias is not None:
+                    attn = attn + self.rel_pos_bias().type_as(attn)
 
-            if rel_pos_bias is not None:
-                attn = attn + rel_pos_bias.type_as(attn)
-            if attn_mask is not None:
-                attn_mask = attn_mask.bool()
-                attn = attn.masked_fill(~attn_mask[:, None, None, :], float("-inf"))
-            attn = attn.softmax(dim=-1).type_as(x)
-            attn = self.attn_drop(attn)
+                if rel_pos_bias is not None:
+                    attn = attn + rel_pos_bias.type_as(attn)
+                if attn_mask is not None:
+                    attn_mask = attn_mask.bool()
+                    attn = attn.masked_fill(~attn_mask[:, None, None, :], float("-inf"))
+                attn = attn.softmax(dim=-1).type_as(x)
+                attn = self.attn_drop(attn)
 
-            x = (attn @ v).transpose(1, 2).reshape(B, N, -1)
-            x = self.inner_attn_ln(x)
-            x = self.proj(x)
-            x = self.proj_drop(x)
+                x = (attn @ v).transpose(1, 2).reshape(B, N, -1)
+                x = self.proj(x)
+                x = self.proj_drop(x)
 
         return x
     

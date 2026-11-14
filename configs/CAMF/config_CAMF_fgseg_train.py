@@ -183,7 +183,7 @@ Model_cfg = dict(
                     )
                 ),
                 subln=True,
-                xattn=True,
+                xattn=False,
                 naiveswiglu=True,
                 rope=True,
                 pt_hw_seq_len=24,

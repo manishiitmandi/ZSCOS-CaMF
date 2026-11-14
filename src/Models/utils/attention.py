@@ -10,7 +10,10 @@ import torch.nn.functional as F
 from mmengine.model.weight_init import (constant_init, trunc_normal_,
                                         trunc_normal_init)
 
-import xformers.ops as xops
+try:
+    import xformers.ops as xops
+except (ImportError, Exception):
+    xops = None
 
 
 from . import build_dropout

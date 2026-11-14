@@ -143,8 +143,10 @@ def evaluate(model: torch.nn.Module,
     if logger_name == 'default':
         metric_logger = utils.MetricLogger(delimiter="  ")
         header = 'Test:'
+        total_images = len(data_loader)
+        print_freq = max(1, min(50, total_images // 5))
         with torch.no_grad():
-            for inputs, targets in metric_logger.log_every(data_loader, 500, header):
+            for inputs, targets in metric_logger.log_every(data_loader, print_freq, header):
                 
                 # to device 
                 inputs = tensor_dict_to_device(inputs, device)
@@ -161,6 +163,7 @@ def evaluate(model: torch.nn.Module,
         metric_info_dict = dict()
         for metric_name, metric in metrics.items():
             metric_info_dict[metric_name] = metric.compute()
+        print(f'Successfully evaluated all {total_images} images!')
         print(f'[epoch: {epoch}] Validation Metrics: {metric_info_dict}')
 
     
