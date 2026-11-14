@@ -117,10 +117,16 @@ class MFA(nn.Module):
                  
                  norm_cfg: Dict = dict(
                     norm_type='LayerNorm',
-                )
+                ),
+                 dynamic_query: bool = False,
+                 dynamic_query_alpha: float = 0.1,
+                 dynamic_query_mode: str = 'cross_attn',
                  
                  ) -> None:
         super().__init__()
+        self.dynamic_query = dynamic_query
+        self.dynamic_query_alpha = dynamic_query_alpha
+        self.dynamic_query_mode = dynamic_query_mode
         
         self.text_embedder = nn.Embedding(vocab_size, channels)
         
@@ -264,6 +270,22 @@ class MFA(nn.Module):
         query_embedding = query_embedding.permute(0, 2, 1)
         query_embedding = self.mlp_prompt2(query_embedding)
         
+        # Experiment 1: Image-Conditioned Dynamic Query Modulation
+        if self.dynamic_query and self.dynamic_query_alpha > 0.0:
+            orig_norm = query_embedding.norm(dim=-1, keepdim=True)
+            deep_feat = img_embedding_list[-1]
+            deep_tokens = rearrange(deep_feat, 'b c h w -> b (h w) c')
+            deep_tokens = self.mlp_proj_img(deep_tokens)
+            
+            if self.dynamic_query_mode == 'cross_attn':
+                attn_scores = torch.einsum('bqc,bkc->bqk', query_embedding, deep_tokens) / (query_embedding.shape[-1] ** 0.5)
+                attn_weights = F.softmax(attn_scores, dim=-1)
+                context = torch.einsum('bqk,bkc->bqc', attn_weights, deep_tokens)
+                query_embedding = F.normalize(query_embedding + self.dynamic_query_alpha * context, dim=-1) * orig_norm
+            elif self.dynamic_query_mode == 'global_context':
+                global_ctx = deep_tokens.mean(dim=1, keepdim=True)
+                query_embedding = F.normalize(query_embedding + self.dynamic_query_alpha * global_ctx, dim=-1) * orig_norm
+        
         out_dict = dict()
         
         out_img_q_list = []
@@ -341,7 +363,17 @@ class camf_decoder(BaseDecodeHead):
         # prompt_in_channels = ft_cfg.get('prompt_in_channels', None)
         prompt_in_len = ft_cfg.get('prompt_in_len', None)
         tm_channels = ft_cfg.get('tm_channels', None)
-        self.token_match = MFA(img_in_dims=self.in_channels[0],prompt_in_len=prompt_in_len, channels=tm_channels)
+        dynamic_query = ft_cfg.get('dynamic_query', False)
+        dynamic_query_alpha = ft_cfg.get('dynamic_query_alpha', 0.1)
+        dynamic_query_mode = ft_cfg.get('dynamic_query_mode', 'cross_attn')
+        self.token_match = MFA(
+            img_in_dims=self.in_channels[0],
+            prompt_in_len=prompt_in_len,
+            channels=tm_channels,
+            dynamic_query=dynamic_query,
+            dynamic_query_alpha=dynamic_query_alpha,
+            dynamic_query_mode=dynamic_query_mode
+        )
 
         
         self.i_g_convs = nn.ModuleList()

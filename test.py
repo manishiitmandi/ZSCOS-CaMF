@@ -131,6 +131,12 @@ def parse_args():
     parser.add_argument("--pretrained-weights", default=None, help="Path to pretrained EVA02 weights")
     parser.add_argument("--num-workers", type=int, default=None, help="Number of dataloader workers")
     parser.add_argument("--truncate-ratio", type=float, default=None, help="Evaluate a fraction of dataset (e.g. 0.1 for 10%%)")
+    parser.add_argument("--dynamic-query", action="store_true", default=False,
+                        help="Enable Image-Conditioned Dynamic Query Generation (Experiment 1)")
+    parser.add_argument("--dynamic-query-alpha", type=float, default=0.1,
+                        help="Residual blending strength for dynamic query (default: 0.1)")
+    parser.add_argument("--dynamic-query-mode", default="cross_attn", choices=["cross_attn", "global_context"],
+                        help="Modulation mechanism: 'cross_attn' or 'global_context'")
     return parser.parse_args()
 
 
@@ -162,6 +168,15 @@ if __name__ == "__main__":
         Scheduler_cfg['scheduler_cfg_args']['num_workers'] = args.num_workers
     if args.truncate_ratio is not None:
         Dataset_cfg['dataset_cfg_args']['truncate_ratio'] = args.truncate_ratio
+    
+    if args.dynamic_query:
+        decode_head_cfg = Model_cfg['model_cfg_args']['decode_head_cfg']
+        if 'ft_cfg' not in decode_head_cfg or decode_head_cfg['ft_cfg'] is None:
+            decode_head_cfg['ft_cfg'] = {}
+        decode_head_cfg['ft_cfg']['dynamic_query'] = True
+        decode_head_cfg['ft_cfg']['dynamic_query_alpha'] = args.dynamic_query_alpha
+        decode_head_cfg['ft_cfg']['dynamic_query_mode'] = args.dynamic_query_mode
+        print(f"[Experiment 1] Dynamic Query ENABLED: mode={args.dynamic_query_mode}, alpha={args.dynamic_query_alpha}")
     
     scheduler_cfg_inst = build_scheduler(scheduler_cfg_name=Scheduler_cfg['scheduler_cfg_name'], 
                                          scheduler_cfg_args=Scheduler_cfg['scheduler_cfg_args'])

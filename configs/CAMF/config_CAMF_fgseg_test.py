@@ -238,6 +238,9 @@ Model_cfg = dict(
                 ft_cfg=dict(
                     prompt_in_len = 32,
                     tm_channels = 256,
+                    dynamic_query = False,
+                    dynamic_query_alpha = 0.1,
+                    dynamic_query_mode = 'cross_attn',
                 )
             ),
             threshold=None,

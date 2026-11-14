@@ -21,6 +21,8 @@ datasets
 # Execution outputs and logs
 work_dir/
 test_results*.txt
+*_result.txt
+*_dataset.txt
 *.log
 wandb/
 
