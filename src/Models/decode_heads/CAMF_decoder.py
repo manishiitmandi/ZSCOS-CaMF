@@ -366,6 +366,8 @@ class camf_decoder(BaseDecodeHead):
         dynamic_query = ft_cfg.get('dynamic_query', False)
         dynamic_query_alpha = ft_cfg.get('dynamic_query_alpha', 0.1)
         dynamic_query_mode = ft_cfg.get('dynamic_query_mode', 'cross_attn')
+        self.gated_fusion = ft_cfg.get('gated_fusion', False)
+        self.gated_fusion_gamma = ft_cfg.get('gated_fusion_gamma', 0.15)
         self.token_match = MFA(
             img_in_dims=self.in_channels[0],
             prompt_in_len=prompt_in_len,
@@ -484,6 +486,16 @@ class camf_decoder(BaseDecodeHead):
                     align_corners=self.align_corners
                 )
             )
+        # Experiment 2: Gated Top-Down Semantic Attention
+        if self.gated_fusion and self.gated_fusion_gamma > 0.0:
+            deep_semantic = (t_outs[3] + t_outs[2]) / 2.0
+            gate = torch.sigmoid(deep_semantic.mean(dim=1, keepdim=True))
+            gamma = self.gated_fusion_gamma
+            outs[0] = (1.0 - gamma) * outs[0] + gamma * (outs[0] * 2.0 * gate)
+            outs[1] = (1.0 - gamma) * outs[1] + gamma * (outs[1] * 2.0 * gate)
+            t_outs[0] = (1.0 - gamma) * t_outs[0] + gamma * (t_outs[0] * 2.0 * gate)
+            t_outs[1] = (1.0 - gamma) * t_outs[1] + gamma * (t_outs[1] * 2.0 * gate)
+            
         outs.extend(t_outs)
             
         out = self.fusion_conv(torch.cat(outs, dim=1))

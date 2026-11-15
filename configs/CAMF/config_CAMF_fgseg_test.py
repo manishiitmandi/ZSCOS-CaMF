@@ -241,6 +241,8 @@ Model_cfg = dict(
                     dynamic_query = False,
                     dynamic_query_alpha = 0.1,
                     dynamic_query_mode = 'cross_attn',
+                    gated_fusion = False,
+                    gated_fusion_gamma = 0.15,
                 )
             ),
             threshold=None,

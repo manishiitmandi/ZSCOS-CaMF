@@ -137,6 +137,10 @@ def parse_args():
                         help="Residual blending strength for dynamic query (default: 0.1)")
     parser.add_argument("--dynamic-query-mode", default="cross_attn", choices=["cross_attn", "global_context"],
                         help="Modulation mechanism: 'cross_attn' or 'global_context'")
+    parser.add_argument("--gated-fusion", action="store_true", default=False,
+                        help="Enable Gated Top-Down Semantic Attention in Decoder (Experiment 2)")
+    parser.add_argument("--gated-fusion-gamma", type=float, default=0.15,
+                        help="Modulation strength for gated fusion (default: 0.15)")
     return parser.parse_args()
 
 
@@ -177,6 +181,14 @@ if __name__ == "__main__":
         decode_head_cfg['ft_cfg']['dynamic_query_alpha'] = args.dynamic_query_alpha
         decode_head_cfg['ft_cfg']['dynamic_query_mode'] = args.dynamic_query_mode
         print(f"[Experiment 1] Dynamic Query ENABLED: mode={args.dynamic_query_mode}, alpha={args.dynamic_query_alpha}")
+    
+    if args.gated_fusion:
+        decode_head_cfg = Model_cfg['model_cfg_args']['decode_head_cfg']
+        if 'ft_cfg' not in decode_head_cfg or decode_head_cfg['ft_cfg'] is None:
+            decode_head_cfg['ft_cfg'] = {}
+        decode_head_cfg['ft_cfg']['gated_fusion'] = True
+        decode_head_cfg['ft_cfg']['gated_fusion_gamma'] = args.gated_fusion_gamma
+        print(f"[Experiment 2] Gated Fusion ENABLED: gamma={args.gated_fusion_gamma}")
     
     scheduler_cfg_inst = build_scheduler(scheduler_cfg_name=Scheduler_cfg['scheduler_cfg_name'], 
                                          scheduler_cfg_args=Scheduler_cfg['scheduler_cfg_args'])
