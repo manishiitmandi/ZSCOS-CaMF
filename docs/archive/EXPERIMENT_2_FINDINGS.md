@@ -1,3 +1,5 @@
+> Publication clarification: “proving,” “optimal,” and additive/orthogonal synergy are unsupported causal or optimality claims. No quantitative gamma sweep is available; shown gates mildly amplify rather than directly suppress features. COD10K combined Fw delta is +0.0037, not +0.0036. See the audit for multi-metric trade-offs and missing logs.
+
 > Historical experiment narrative. Results are unverified without raw logs; see [audit](../RESULTS_AUDIT.md) for corrections. The original text below is retained as evidence, not endorsed conclusions.
 
 # Experiment 2: Progressive Hierarchical Feature Fusion with Gated Attention (Top-Down Semantic Guidance in Decoder)
@@ -18,7 +20,7 @@
 ## 2. Motivation & Problem Formulation
 
 ### 2.1 The Decoder Neck Bottleneck in Vanilla CAMF
-In the original CAMF architecture ([CAMF_decoder.py](file:///home/manish/zscos/ZSCOS-CaMF/src/Models/decode_heads/CAMF_decoder.py#L485-L495)), multi-scale features are aggregated via naive concatenation:
+In the original CAMF architecture ([CAMF_decoder.py](../../src/Models/decode_heads/CAMF_decoder.py)), multi-scale features are aggregated via naive concatenation:
 ```python
 # 4 visual stages (outs) + 4 token-match stages (t_outs) = 8 feature maps (2048 channels)
 # All 8 feature maps are bilinearly upsampled to 1/4 resolution (96x96)

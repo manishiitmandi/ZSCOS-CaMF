@@ -276,7 +276,7 @@ class MFA(nn.Module):
             deep_feat = img_embedding_list[-1]
             deep_tokens = rearrange(deep_feat, 'b c h w -> b (h w) c')
             deep_tokens = self.mlp_proj_img(deep_tokens)
-            
+
             if self.dynamic_query_mode == 'cross_attn':
                 attn_scores = torch.einsum('bqc,bkc->bqk', query_embedding, deep_tokens) / (query_embedding.shape[-1] ** 0.5)
                 attn_weights = F.softmax(attn_scores, dim=-1)
@@ -285,7 +285,7 @@ class MFA(nn.Module):
             elif self.dynamic_query_mode == 'global_context':
                 global_ctx = deep_tokens.mean(dim=1, keepdim=True)
                 query_embedding = F.normalize(query_embedding + self.dynamic_query_alpha * global_ctx, dim=-1) * orig_norm
-        
+
         out_dict = dict()
         
         out_img_q_list = []
@@ -495,7 +495,7 @@ class camf_decoder(BaseDecodeHead):
             outs[1] = (1.0 - gamma) * outs[1] + gamma * (outs[1] * 2.0 * gate)
             t_outs[0] = (1.0 - gamma) * t_outs[0] + gamma * (t_outs[0] * 2.0 * gate)
             t_outs[1] = (1.0 - gamma) * t_outs[1] + gamma * (t_outs[1] * 2.0 * gate)
-            
+
         outs.extend(t_outs)
             
         out = self.fusion_conv(torch.cat(outs, dim=1))

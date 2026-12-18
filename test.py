@@ -181,7 +181,7 @@ if __name__ == "__main__":
         decode_head_cfg['ft_cfg']['dynamic_query_alpha'] = args.dynamic_query_alpha
         decode_head_cfg['ft_cfg']['dynamic_query_mode'] = args.dynamic_query_mode
         print(f"[Experiment 1] Dynamic Query ENABLED: mode={args.dynamic_query_mode}, alpha={args.dynamic_query_alpha}")
-    
+
     if args.gated_fusion:
         decode_head_cfg = Model_cfg['model_cfg_args']['decode_head_cfg']
         if 'ft_cfg' not in decode_head_cfg or decode_head_cfg['ft_cfg'] is None:
@@ -189,7 +189,7 @@ if __name__ == "__main__":
         decode_head_cfg['ft_cfg']['gated_fusion'] = True
         decode_head_cfg['ft_cfg']['gated_fusion_gamma'] = args.gated_fusion_gamma
         print(f"[Experiment 2] Gated Fusion ENABLED: gamma={args.gated_fusion_gamma}")
-    
+
     scheduler_cfg_inst = build_scheduler(scheduler_cfg_name=Scheduler_cfg['scheduler_cfg_name'], 
                                          scheduler_cfg_args=Scheduler_cfg['scheduler_cfg_args'])
     dataset_cfg_inst = build_dataset(dataset_cfg_name=Dataset_cfg['dataset_cfg_name'],

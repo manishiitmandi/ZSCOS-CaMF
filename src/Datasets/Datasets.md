@@ -80,7 +80,7 @@ Here is an example of Foreground_Dataset_Config
 ## local_transform.py
 
 
-You could see more about transform functions in [local_transforms.py](./local_transforms.py)
+You could see more about transform functions in [foreground transforms](./transforms/fgseg.py)
 
 
 

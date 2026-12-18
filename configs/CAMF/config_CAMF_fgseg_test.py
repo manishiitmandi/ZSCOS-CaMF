@@ -163,7 +163,7 @@ Model_cfg = dict(
         model_cfg_args=dict(
             
             pretrained_weights = './model_weights/eva02_L_pt_m38m_p14to16.pth',
-            # finetune_weights = '/root/WeLi/work_dir/camf_duts.pth',
+            # finetune_weights = './model_weights/camf_duts.pth',
             finetune_weights = './model_weights/camf_cod.pth',
             
  

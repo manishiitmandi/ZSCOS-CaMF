@@ -5,6 +5,11 @@ import runpy
 import subprocess
 import sys
 import unittest
+from unittest import mock
+import contextlib
+import io
+import json
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,14 +45,62 @@ class PortfolioChecks(unittest.TestCase):
             self.assertEqual((flags['dynamic_query'], flags['gated_fusion']), expected)
 
     def test_capture_dry_run_and_missing_assets(self):
-        command = [sys.executable, str(ROOT / 'scripts/run_evaluation.py'), '--dataset', 'CAMO',
-                   '--variant', 'combined', '--weights', '/nonexistent/camf-test-weight.pth']
-        dry = subprocess.run(command + ['--dry-run'], text=True, capture_output=True)
-        self.assertEqual(dry.returncode, 0, dry.stderr)
-        self.assertIn('configs/research/combined.py', dry.stdout)
-        missing = subprocess.run(command, text=True, capture_output=True)
-        self.assertNotEqual(missing.returncode, 0)
-        self.assertIn('Required checkpoint missing', missing.stderr)
+        runner = runpy.run_path(str(ROOT / 'scripts/run_evaluation.py'))
+        main = runner['main']
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            args = ['run_evaluation.py', '--dataset', 'CAMO', '--variant', 'combined']
+            with mock.patch.dict(main.__globals__, ROOT=root), mock.patch.object(sys, 'argv', args + ['--dry-run']), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(), 0)
+            self.assertFalse((root / 'experiments/runs').exists())
+            with mock.patch.dict(main.__globals__, ROOT=root), mock.patch.object(sys, 'argv', args), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(), 1)
+            output = next((root / 'experiments/runs').glob('*/metadata.json'))
+            metadata = json.loads(output.read_text())
+            self.assertEqual(metadata['status'], 'failed')
+            self.assertIn('Required checkpoint missing', metadata['error'])
+            self.assertIn('finished_at', metadata)
+
+    def test_capture_records_success_failure_and_child_signal(self):
+        runner = runpy.run_path(str(ROOT / 'scripts/run_evaluation.py'))
+        with tempfile.TemporaryDirectory() as directory:
+            for name, code, expected in [('ok', 0, 'completed'), ('error', 7, 'failed'), ('signal', -15, 'interrupted')]:
+                output = Path(directory) / name
+                def operation(code=code):
+                    script = 'import os, signal; os.kill(os.getpid(), signal.SIGTERM)' if code < 0 else f'raise SystemExit({code})'
+                    with (output / 'stdout.log').open('w') as stream:
+                        return runner['run_process']([sys.executable, '-c', script], stream)
+                result = runner['capture_run'](output, {}, operation)
+                metadata = json.loads((output / 'metadata.json').read_text())
+                self.assertEqual(metadata['status'], expected)
+                self.assertEqual(result, 143 if code < 0 else code)
+                self.assertIn('finished_at', metadata)
+
+    def test_capture_records_setup_exception_and_interruptions(self):
+        runner = runpy.run_path(str(ROOT / 'scripts/run_evaluation.py'))
+        with tempfile.TemporaryDirectory() as directory:
+            cases = [('setup', ImportError('missing runtime'), 'failed', 1),
+                     ('ctrl_c', KeyboardInterrupt(), 'interrupted', 130),
+                     ('termination', runner['RunInterrupted'](15), 'interrupted', 143)]
+            for name, error, status, code in cases:
+                def operation(error=error):
+                    raise error
+                output = Path(directory) / name
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(runner['capture_run'](output, {}, operation), code)
+                metadata = json.loads((output / 'metadata.json').read_text())
+                self.assertEqual(metadata['status'], status)
+                self.assertIn('finished_at', metadata)
+
+    def test_interrupted_child_is_terminated_and_reaped(self):
+        runner = runpy.run_path(str(ROOT / 'scripts/run_evaluation.py'))
+        child = mock.Mock()
+        child.wait.side_effect = [KeyboardInterrupt(), 0]
+        with mock.patch.object(subprocess, 'Popen', return_value=child):
+            with self.assertRaises(KeyboardInterrupt):
+                runner['run_process'](['unused'], None)
+        child.terminate.assert_called_once()
+        self.assertEqual(child.wait.call_count, 2)
 
 
 if __name__ == '__main__':

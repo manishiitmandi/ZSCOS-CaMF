@@ -1,3 +1,5 @@
+> Publication clarification: “CVPR 2024” is an inaccurate venue label; the upstream project identifies TPAMI. “100% backward compatibility” is not runtime-verified. The code uses `query_feat`, and the deepest SFP features have 256 channels, not 1024. Norm preservation does not prove invariant attention temperature. “Guaranteed Clean” branch switching does not guarantee a clean working tree.
+
 > Historical experiment narrative. Results are unverified without raw logs; see [audit](../RESULTS_AUDIT.md) for corrections. The original text below is retained as evidence, not endorsed conclusions.
 
 # Experiment 1: Image-Conditioned Dynamic Query Generation (Norm-Preserving Adaptive Codebook)

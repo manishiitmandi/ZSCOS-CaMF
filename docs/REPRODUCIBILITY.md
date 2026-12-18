@@ -61,7 +61,7 @@ done
 
 The commands describe prospective runs, not completed experiments. Gated/combined NC4K would add evidence absent from the report. `--dry-run` only prints the command and creates no run directory. `--data-root /absolute/path` selects another dataset location. `--weights` and `--pretrained-weights` select explicit checkpoint paths.
 
-The wrapper captures stdout/stderr, return status, effective config, image and mask hashes, checkpoint hashes, package versions, GPU identity, Git commit/dirty status, source hashes and tracked patch into `experiments/runs/<timestamp>-<dataset>-<variant>/`. It copies new legacy metric text files while leaving original output behavior intact. Run sequentially: the legacy evaluator uses second-resolution result filenames. A run marked completed means process success, not a validated comparison. Review metric outputs and provenance before promoting results into versioned tables.
+The wrapper captures stdout/stderr, return status, effective config (when setup succeeds), image and mask hashes, checkpoint hashes, package versions, GPU identity, Git commit/dirty status, source hashes and tracked patch into `experiments/runs/<timestamp>-<dataset>-<variant>/`. It copies new legacy metric text files while leaving original output behavior intact. Run sequentially: the legacy evaluator uses second-resolution result filenames. Failures during preflight, imports, setup, or evaluation are recorded as `failed`; Ctrl-C, SIGTERM, and signal-terminated evaluations are recorded as `interrupted`. Child processes are terminated and reaped on interruption. SIGKILL, power loss, or unavailable storage cannot be finalized and may leave `started` metadata. A run marked completed means process success, not a validated comparison. Review metric outputs and provenance before promoting results into versioned tables.
 
 Equivalent legacy CLI (no capture wrapper):
 
@@ -76,6 +76,30 @@ For an alpha sweep, repeat the dynamic CLI with `--dynamic-query-alpha 0.05`, `0
 
 ## Training and qualitative reproduction limits
 
-`python train.py` is the inherited entry point, with a hard-coded `configs/CAMF/config_CAMF_fgseg_train.py` config. It includes a CAMO path and a machine-specific EVA02 path; it is **not** the claimed DUTS zero-shot training recipe. Training also needs the expected caption/prompt data and compatible multimodal dataset configuration. The report's DUTS training description is not backed by local training logs or a complete prompt-generation pipeline. No new training is required to evaluate the two inference changes.
+`python train.py` is the inherited entry point, with a hard-coded `configs/CAMF/config_CAMF_fgseg_train.py` config. It includes a CAMO path and a repository-relative EVA02 path; it is **not** the claimed DUTS zero-shot training recipe. Training also needs the expected caption/prompt data and compatible multimodal dataset configuration. The report's DUTS training description is not backed by local training logs or a complete prompt-generation pipeline. No new training is required to evaluate the two inference changes.
 
 Qualitative assets here are lossless extractions from the report. A script and original masks for regenerating those exact selected examples are unavailable. The evaluator does not provide the figure-generation workflow; this remains an explicit reproducibility gap.
+
+## Validation performed
+
+No GPU inference or training was performed during portfolio preparation.
+
+- Dependency-free tests cover: removing the optional inference branches yields the baseline inference AST exactly; both training forward methods match baseline; four presets select the intended zero-shot checkpoint and independent flags; the capture CLI supports dry-run and records missing assets. Six tests also cover setup exceptions, nonzero exits, Ctrl-C/SIGTERM handling, signal-terminated children, and child cleanup.
+- All 111 Python files parsed successfully. Existing upstream docstring escape warnings remain.
+- `scripts/audit_results.py` passed coverage, metric-range, delta arithmetic, PDF hash and extracted-figure hash checks. These verify transcription integrity, not historical performance.
+- Relative links in current portfolio documentation resolve. The archived upstream README has only its two moved relative links repaired.
+- Report pages containing all five extracted figures were rendered and visually inspected. Figures are original embedded images, with no synthesized segmentation results.
+- The full baseline diff is checked with `git diff origin/baseline HEAD --check`.
+
+Commands:
+
+```sh
+python -m unittest discover -s tests -v
+python scripts/audit_results.py
+python scripts/run_evaluation.py --dataset CAMO --variant combined --dry-run
+git diff origin/baseline HEAD --check
+```
+
+Not validated here: effective MMCV config loading in a real environment, full checkpoint loading/state-dict compatibility, GPU execution, numerical identity across attention backends, output-mask correctness, training, benchmark accuracy, statistical significance, and historical per-image metrics. Static source equivalence supports disabled-feature compatibility but does not replace runtime regression tests. Actual run capture also requires an installed model environment; its failure/interruption handling is tested with controlled subprocesses, not model evaluation.
+
+The original MTP PDF is unchanged, including its historical local workspace reference on PDF page 7. It is a source record, not an executable path or current setup instruction. Its SHA-256 is recorded in `docs/figures/manifest.json`.

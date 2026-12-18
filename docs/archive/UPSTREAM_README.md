@@ -27,7 +27,7 @@
 </p> -->
 
 
-![alt text](./assets/fig1.png)
+![alt text](../../assets/fig1.png)
 
 
 ---
@@ -82,7 +82,7 @@ For training, put the converted weights in the `model_weights` folder.
 
 | Method | Dataset    | Weights | Configs |
 | --- | --- | --- | --- |
-| CAMF-ZS | DUTS    | [camf_duts.pth](https://github.com/AVC2-UESTC/ZSCOS-CaMF/releases/download/weights/camf_duts.pth) | [config](./configs/CAMF/config_CAMF_fgseg_test.py) |
+| CAMF-ZS | DUTS    | [camf_duts.pth](https://github.com/AVC2-UESTC/ZSCOS-CaMF/releases/download/weights/camf_duts.pth) | [config](../../configs/CAMF/config_CAMF_fgseg_test.py) |
 | CAMF-S | CAMO+COD10K    | [camf_cod.pth](https://github.com/AVC2-UESTC/ZSCOS-CaMF/releases/download/weights/camf_cod.pth) |  |
 
 

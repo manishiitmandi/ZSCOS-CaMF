@@ -34,6 +34,8 @@ Report Figure 5, PDF page 12. In `camf_decoder.infer_forward`, projected visual 
 
 ![Report Figure 6](figures/semantic-gate.png)
 
+[Open full-resolution gate visualization](figures/semantic-gate.png).
+
 Report Figure 6, PDF page 13. Displayed gates are min-max contrast-stretched, not raw probabilities. The reported raw range near 0.773-0.776 implies a final multiplier near 1.082-1.083 at gamma=0.15: these shown features are amplified throughout, with weak spatial differences. Absolute suppression occurs only where gate < 0.5. Improved masks alone do not prove the proposed background-suppression mechanism or causal independence of the two modules.
 
 The two insertion points are distinct, but their effects interact through token matching. “Orthogonal” and “additive” in archived prose should not be read as established statistical properties. The baseline alignment function also has no denominator epsilon for constant similarity rows; this inherited numerical edge case is unchanged.
