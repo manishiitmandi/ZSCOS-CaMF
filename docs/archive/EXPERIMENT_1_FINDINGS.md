@@ -99,7 +99,7 @@ if self.dynamic_query and self.dynamic_query_alpha > 0.0:
     deep_feat = img_embedding_list[-1]
     deep_tokens = rearrange(deep_feat, 'b c h w -> b (h w) c')
     deep_tokens = self.mlp_proj_img(deep_tokens)
-    
+
     if self.dynamic_query_mode == 'cross_attn':
         attn_scores = torch.einsum('bqc,bkc->bqk', query_embedding, deep_tokens) / (query_embedding.shape[-1] ** 0.5)
         attn_weights = F.softmax(attn_scores, dim=-1)

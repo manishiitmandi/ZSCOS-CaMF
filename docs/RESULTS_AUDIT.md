@@ -36,4 +36,4 @@ The working tree (including ignored files), all available branch trees, and reac
 
 `python scripts/audit_results.py` checks CSV schema, ranges, expected coverage, the corrected delta, and prints the evidence status. It does **not** validate model performance. When raw logs are recovered, preserve original bytes in `experiments/logs/`, record SHA-256, source branch, exact invocation, checkpoint hashes, environment, dataset membership and preprocessing. Only then reconcile all four metrics per dataset/method and upgrade evidence status. Never substitute a supervised `camf_cod.pth` run for a `camf_duts.pth` run.
 
-The original PDF and archived narratives are unchanged source records apart from archive warning banners; corrections are explicit here rather than silently rewriting history.
+The original PDF and archived narratives are unchanged source records apart from archive warning banners and trailing-whitespace cleanup; corrections are explicit here rather than silently rewriting history.
