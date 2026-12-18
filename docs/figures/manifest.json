@@ -1,0 +1,43 @@
+{
+  "source": "final_mtp_report.pdf",
+  "source_sha256": "63e0666287ed946714ed9c5c265df419a06c4359fb3ba9648f078e430e690cf3",
+  "author": "Manish Kumar",
+  "extraction": "Original embedded images extracted losslessly with PyMuPDF; no regenerated predictions",
+  "figures": [
+    {
+      "file": "dynamic-query.png",
+      "figure": 3,
+      "pdf_page": 9,
+      "sha256": "09bbe693672d3136a74e9afd98d230c75f92a62e2e0f309a2fdb4741d7c87ccb",
+      "metrics_status": "report_only_no_raw_log"
+    },
+    {
+      "file": "alpha-ablation.png",
+      "figure": 4,
+      "pdf_page": 11,
+      "sha256": "d597d8650c7e1b571e9675fe0a82798d7b0fb2f9b1ccdcf0635917645c61f8c0",
+      "metrics_status": "report_only_no_raw_log"
+    },
+    {
+      "file": "gated-fusion.png",
+      "figure": 5,
+      "pdf_page": 12,
+      "sha256": "18ff72bb2a93e4fb0c825613aa310b9e7c48890731be868b403e2fcf74ae2f06",
+      "metrics_status": "report_only_no_raw_log"
+    },
+    {
+      "file": "semantic-gate.png",
+      "figure": 6,
+      "pdf_page": 13,
+      "sha256": "e07f344e6f6b4ce0020a184f209e47e929a79a3c9d36a33ada05ea4564b7080b",
+      "metrics_status": "report_only_no_raw_log"
+    },
+    {
+      "file": "qualitative-camo.png",
+      "figure": 9,
+      "pdf_page": 15,
+      "sha256": "d99ea9459fa4902d8f29a16b0c7dd0191e4fe70f94e15868b28173ac281a864c",
+      "metrics_status": "report_only_no_raw_log"
+    }
+  ]
+}

@@ -32,3 +32,9 @@ wandb/
 *.swp
 *.swo
 .DS_Store
+# Local reproducibility captures; curate evidence before committing it.
+experiments/runs/
+environment.local.txt
+# Preserve recovered raw evidence when explicitly placed here.
+!experiments/logs/*.log
+!experiments/logs/*.txt

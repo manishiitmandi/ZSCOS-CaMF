@@ -1,0 +1,15 @@
+dataset,method,weighted_f,mae,s_measure,e_measure,source,verification
+CHAMELEON,baseline,0.7592,0.0584,0.8131,0.8214,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+CHAMELEON,dynamic_query,0.7621,0.0579,0.8116,0.8174,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+CHAMELEON,gated_fusion,0.7600,0.0582,0.8133,0.8230,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+CHAMELEON,combined,0.7631,0.0576,0.8117,0.8189,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+CAMO,baseline,0.7256,0.1014,0.7866,0.8115,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+CAMO,dynamic_query,0.7290,0.1004,0.7871,0.8098,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+CAMO,gated_fusion,0.7260,0.1012,0.7865,0.8126,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+CAMO,combined,0.7298,0.1001,0.7870,0.8110,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+COD10K,baseline,0.7378,0.0517,0.8084,0.8277,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+COD10K,dynamic_query,0.7406,0.0514,0.8063,0.8237,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+COD10K,gated_fusion,0.7389,0.0515,0.8078,0.8271,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+COD10K,combined,0.7415,0.0512,0.8066,0.8256,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+NC4K,baseline,0.8246,0.0495,0.8640,0.8828,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log
+NC4K,dynamic_query,0.8273,0.0498,0.8622,0.8797,final_mtp_report.pdf:Table 5 (PDF page 13),report_only_no_raw_log

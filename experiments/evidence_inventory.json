@@ -1,0 +1,15 @@
+{
+  "scope": "Local branch snapshots before portfolio commit; no remote fetch",
+  "branch_matches": {
+    "master": [],
+    "research-final": [],
+    "origin": [],
+    "origin/baseline": [],
+    "origin/exp1-dynamic-query": [],
+    "origin/exp2-gated-decoder": [],
+    "origin/exp3-boundary-guidance": [],
+    "origin/master": []
+  },
+  "working_tree_matches": [],
+  "status": "no_raw_logs_available"
+}

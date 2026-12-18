@@ -1,0 +1,9 @@
+# Local ref snapshot before portfolio commit; no fetch performed.
+master d5e445eeb4ea454f80944b3c24ccf63f5af68e8c
+research-final 27faaf52e140d6a0769ebf4e5ebd53599e9cfaa5
+origin d5e445eeb4ea454f80944b3c24ccf63f5af68e8c
+origin/baseline 7dcb1f6750ee3759a41b545d264482a14318d5c5
+origin/exp1-dynamic-query 8f9f38db8b4bc7e146991bdd273016ff199d0b3f
+origin/exp2-gated-decoder 27faaf52e140d6a0769ebf4e5ebd53599e9cfaa5
+origin/exp3-boundary-guidance 27faaf52e140d6a0769ebf4e5ebd53599e9cfaa5
+origin/master d5e445eeb4ea454f80944b3c24ccf63f5af68e8c
